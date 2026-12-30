@@ -17,4 +17,19 @@ data class ShoppingLine(val productId: Long, val required: Int, val pending: Int
 fun calculateShoppingList(
     menu: List<Dish>,
     entries: List<ShoppingEntry>,
-): List<ShoppingLine> = TODO("Te toca")
+): List<ShoppingLine> {
+    val dishUnits = menu
+        .flatMap { it.products }
+        .groupBy { dishProduct -> dishProduct.productId }
+        .mapValues { it.value.sumOf { dishProduct -> dishProduct.units } }
+    val entriesByProduct = entries.associateBy { it.productId }
+    val productIds = dishUnits.keys + entriesByProduct.keys
+    return productIds
+        .map { id ->
+            val entry = entriesByProduct[id]
+            val required = (dishUnits[id] ?: 0) + (entry?.manual ?: 0)
+            val pending = (required - (entry?.atHome ?: 0) - (entry?.bought ?: 0)).coerceAtLeast(0)
+            ShoppingLine(id, required, pending)
+        }
+        .filter { it.required > 0 }
+}

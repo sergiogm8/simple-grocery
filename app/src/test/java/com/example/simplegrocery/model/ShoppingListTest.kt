@@ -65,4 +65,11 @@ class ShoppingListTest {
         val list = calculateShoppingList(emptyList(), listOf(ShoppingEntry(onion, atHome = 2)))
         assertEquals(emptyList<ShoppingLine>(), list)
     }
+
+    @Test
+    fun `keeps bought products in the list with nothing pending`() {
+        val entry = ShoppingEntry(onion, bought = 1)
+        val list = calculateShoppingList(listOf(omelette), listOf(entry))
+        assertEquals(listOf(ShoppingLine(onion, 1, 0)), list)
+    }
 }
